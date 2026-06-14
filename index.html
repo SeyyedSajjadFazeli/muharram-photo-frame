@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>قاب‌ساز عکس</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#0e0a08;
+    --bg-2:#1c1410;
+    --panel:#171210;
+    --gold:#c9a35a;
+    --gold-soft:#8a6f3f;
+    --cream:#efe6d6;
+    --cream-dim:#bfb3a0;
+    --maroon:#5a1c20;
+    --radius:18px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    min-height:100%;
+    background:
+      radial-gradient(ellipse at top, rgba(201,163,90,0.10), transparent 55%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    color:var(--cream);
+    font-family:'Vazirmatn', Tahoma, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .page{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 48px;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom:22px;
+  }
+
+  header .eyebrow{
+    display:inline-block;
+    font-size:12px;
+    letter-spacing:.5px;
+    color:var(--gold);
+    border:1px solid var(--gold-soft);
+    border-radius:999px;
+    padding:4px 14px;
+    margin-bottom:10px;
+    opacity:.85;
+  }
+
+  header h1{
+    margin:0;
+    font-size:26px;
+    font-weight:900;
+    color:var(--cream);
+    letter-spacing:.5px;
+  }
+
+  header p{
+    margin:8px 0 0;
+    font-size:14px;
+    color:var(--cream-dim);
+    max-width:340px;
+    margin-inline:auto;
+    line-height:1.9;
+  }
+
+  .card{
+    width:100%;
+    max-width:540px;
+    background:var(--panel);
+    border:1px solid rgba(201,163,90,0.25);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:0 20px 60px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,163,90,0.04) inset;
+  }
+
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:14px;
+    background:rgba(0,0,0,0.25);
+    border:1px solid rgba(201,163,90,0.18);
+    border-radius:12px;
+    padding:4px;
+  }
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:10px 8px;
+    border-radius:9px;
+    border:none;
+    background:transparent;
+    color:var(--cream-dim);
+    font-family:inherit;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .tab.active{
+    background:linear-gradient(135deg, #e3c787, var(--gold) 60%, #a4823f);
+    color:#231a0c;
+  }
+
+  .canvas-wrap{
+    position:relative;
+    width:100%;
+    border-radius:12px;
+    overflow:hidden;
+    background:#000;
+    touch-action:none;
+    cursor:grab;
+    user-select:none;
+  }
+  .canvas-wrap.dragging{ cursor:grabbing; }
+
+  .stage{
+    display:block;
+    width:100%;
+    height:auto;
+  }
+
+  .hint-overlay{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    pointer-events:none;
+    padding:0 18%;
+  }
+  .hint-overlay span{
+    color:var(--cream-dim);
+    font-size:13.5px;
+    line-height:2;
+  }
+
+  .controls{
+    margin-top:18px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .zoom-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    opacity:0;
+    max-height:0;
+    overflow:hidden;
+    transition:opacity .25s ease, max-height .25s ease, margin .25s ease;
+  }
+  .zoom-row.visible{
+    opacity:1;
+    max-height:60px;
+  }
+  .zoom-row label{
+    font-size:13px;
+    color:var(--cream-dim);
+    white-space:nowrap;
+  }
+  .zoom-row input[type=range]{
+    flex:1;
+    -webkit-appearance:none;
+    height:4px;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--gold-soft), var(--gold));
+    outline:none;
+  }
+  .zoom-row input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    background:var(--cream);
+    border:3px solid var(--gold);
+    cursor:pointer;
+  }
+  .zoom-row input[type=range]::-moz-range-thumb{
+    width:20px;
+    height:20px;
+    border-radius:50%;
+    background:var(--cream);
+    border:3px solid var(--gold);
+    cursor:pointer;
+  }
+
+  .btn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    padding:14px 18px;
+    border-radius:12px;
+    border:1px solid transparent;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform .12s ease, filter .12s ease, opacity .2s ease;
+  }
+  .btn:active{ transform:scale(0.98); }
+
+  .btn-primary{
+    background:linear-gradient(135deg, #e3c787, var(--gold) 60%, #a4823f);
+    color:#231a0c;
+    box-shadow:0 8px 24px -8px rgba(201,163,90,0.55);
+  }
+  .btn-primary:hover{ filter:brightness(1.05); }
+
+  .btn-secondary{
+    background:transparent;
+    border:1px solid rgba(201,163,90,0.4);
+    color:var(--cream);
+  }
+  .btn-secondary:hover{ background:rgba(201,163,90,0.08); }
+
+  .btn[disabled]{
+    opacity:.45;
+    cursor:not-allowed;
+    filter:grayscale(.4);
+  }
+
+  .file-input{ display:none; }
+
+  .row2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  footer{
+    margin-top:22px;
+    font-size:11.5px;
+    color:var(--cream-dim);
+    opacity:.65;
+    text-align:center;
+    max-width:340px;
+    line-height:1.9;
+  }
+
+  .status{
+    font-size:12.5px;
+    color:var(--gold);
+    text-align:center;
+    min-height:18px;
+    margin-top:4px;
+    transition:opacity .3s ease;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <span class="eyebrow">قاب تذهیب‌کاری شده</span>
+    <h1>قاب‌ساز عکس</h1>
+    <p>یکی از دو قاب را انتخاب کنید، عکس دلخواه‌تان را بگذارید، آن را تنظیم کنید و تصویر نهایی را ذخیره کنید.</p>
+  </header>
+
+  <div class="card">
+
+    <div class="tabs">
+      <button class="tab active" data-frame="0">قاب عمودی</button>
+      <button class="tab" data-frame="1">قاب افقی</button>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas class="stage" id="stage0" width="896" height="1200"></canvas>
+      <canvas class="stage" id="stage1" width="1376" height="768" style="display:none"></canvas>
+      <div class="hint-overlay" id="hint0">
+        <span>عکس خود را انتخاب کنید<br>تا اینجا قرار بگیرد</span>
+      </div>
+      <div class="hint-overlay" id="hint1" style="display:none">
+        <span>عکس خود را انتخاب کنید<br>تا اینجا قرار بگیرد</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="zoom-row" id="zoomRow">
+        <label for="zoom">🔍 بزرگ‌نمایی</label>
+        <input type="range" id="zoom" min="100" max="300" value="100" step="1">
+      </div>
+
+      <input type="file" id="fileInput" class="file-input" accept="image/*">
+
+      <div class="row2">
+        <button class="btn btn-secondary" id="pickBtn">انتخاب عکس</button>
+        <button class="btn btn-secondary" id="changeBtn" disabled>تغییر عکس</button>
+      </div>
+
+      <button class="btn btn-primary" id="downloadBtn" disabled>📥 ذخیره تصویر نهایی</button>
+
+      <div class="status" id="statusMsg"></div>
+    </div>
+  </div>
+
+  <footer>
+    نکته: برای جابه‌جا کردن عکس داخل قاب، آن را با انگشت یا ماوس بکشید. خروجی نهایی یک فایل PNG بدون افت کیفیت و با وضوح دو برابر (برای کیفیت بالاتر چاپ و اشتراک‌گذاری) خواهد بود.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  const EXPORT_SCALE = 2; // render the final image at 2x resolution for higher quality output
+
+  const FRAMES = [
+    {
+      src: "1.png",
+      area: { x: 173, y: 317, w: 550, h: 697 },
+      canvas: document.getElementById('stage0'),
+      hint: document.getElementById('hint0'),
+      filename: '1.png',
+      img: new Image(),
+      loaded: false,
+      userImg: null,
+      userZoom: 1,
+      offsetX: 0,
+      offsetY: 0
+    },
+    {
+      src: "2.png",
+      area: { x: 114, y: 200, w: 1145, h: 449 },
+      canvas: document.getElementById('stage1'),
+      hint: document.getElementById('hint1'),
+      filename: '2.png',
+      img: new Image(),
+      loaded: false,
+      userImg: null,
+      userZoom: 1,
+      offsetX: 0,
+      offsetY: 0
+    }
+  ];
+
+  FRAMES.forEach(f => { f.ctx = f.canvas.getContext('2d'); });
+
+  let activeIdx = 0;
+
+  const canvasWrap = document.getElementById('canvasWrap');
+  const fileInput = document.getElementById('fileInput');
+  const pickBtn = document.getElementById('pickBtn');
+  const changeBtn = document.getElementById('changeBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const zoomRow = document.getElementById('zoomRow');
+  const zoomSlider = document.getElementById('zoom');
+  const statusMsg = document.getElementById('statusMsg');
+  const tabs = document.querySelectorAll('.tab');
+
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+
+  function active(){ return FRAMES[activeIdx]; }
+
+  function getDrawRect(frame){
+    const img = frame.userImg;
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const baseScale = Math.max(frame.area.w / iw, frame.area.h / ih);
+    const scale = baseScale * frame.userZoom;
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const cx = frame.area.x + frame.area.w/2;
+    const cy = frame.area.y + frame.area.h/2;
+    const dx = cx - dw/2 + frame.offsetX;
+    const dy = cy - dh/2 + frame.offsetY;
+    return {dx, dy, dw, dh};
+  }
+
+  function clampOffsets(frame){
+    if(!frame.userImg) return;
+    const {dw, dh} = getDrawRect(frame);
+    const maxOffX = Math.max(0, (dw - frame.area.w) / 2);
+    const maxOffY = Math.max(0, (dh - frame.area.h) / 2);
+    if(frame.offsetX > maxOffX) frame.offsetX = maxOffX;
+    if(frame.offsetX < -maxOffX) frame.offsetX = -maxOffX;
+    if(frame.offsetY > maxOffY) frame.offsetY = maxOffY;
+    if(frame.offsetY < -maxOffY) frame.offsetY = -maxOffY;
+  }
+
+  function render(frame){
+    const ctx = frame.ctx;
+    const canvas = frame.canvas;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if(frame.userImg){
+      clampOffsets(frame);
+      const {dx, dy, dw, dh} = getDrawRect(frame);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(frame.area.x, frame.area.y, frame.area.w, frame.area.h);
+      ctx.clip();
+      ctx.drawImage(frame.userImg, dx, dy, dw, dh);
+      ctx.restore();
+    }
+
+    if(frame.loaded){
+      ctx.drawImage(frame.img, 0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  FRAMES.forEach((frame, i) => {
+    frame.img.onload = function(){
+      frame.loaded = true;
+      render(frame);
+    };
+    frame.img.src = frame.src;
+  });
+
+  // ---- tab switching ----
+  function switchTo(idx){
+    if(idx === activeIdx) return;
+    activeIdx = idx;
+
+    FRAMES.forEach((frame, i) => {
+      const isActive = (i === idx);
+      frame.canvas.style.display = isActive ? 'block' : 'none';
+      frame.hint.style.display = (isActive && !frame.userImg) ? 'flex' : 'none';
+    });
+
+    tabs.forEach(t => t.classList.toggle('active', Number(t.dataset.frame) === idx));
+
+    const frame = active();
+    zoomSlider.value = Math.round(frame.userZoom * 100);
+    zoomRow.classList.toggle('visible', !!frame.userImg);
+    changeBtn.disabled = !frame.userImg;
+    downloadBtn.disabled = !frame.userImg;
+    setStatus(frame.userImg ? 'برای جابه‌جایی عکس داخل قاب، آن را بکشید.' : '');
+    render(frame);
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => switchTo(Number(tab.dataset.frame)));
+  });
+
+  // ---- file selection ----
+  function openPicker(){ fileInput.click(); }
+  pickBtn.addEventListener('click', openPicker);
+  changeBtn.addEventListener('click', openPicker);
+
+  fileInput.addEventListener('change', function(e){
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    if(!file.type.startsWith('image/')){
+      setStatus('فایل انتخاب‌شده یک تصویر نیست.');
+      return;
+    }
+    const frame = active();
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      const img = new Image();
+      img.onload = function(){
+        frame.userImg = img;
+        frame.userZoom = 1;
+        frame.offsetX = 0;
+        frame.offsetY = 0;
+        zoomSlider.value = 100;
+        frame.hint.style.display = 'none';
+        zoomRow.classList.add('visible');
+        changeBtn.disabled = false;
+        downloadBtn.disabled = false;
+        setStatus('برای جابه‌جایی عکس داخل قاب، آن را بکشید.');
+        render(frame);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ---- zoom ----
+  zoomSlider.addEventListener('input', function(){
+    const frame = active();
+    if(!frame.userImg) return;
+    frame.userZoom = Number(zoomSlider.value) / 100;
+    render(frame);
+  });
+
+  // ---- drag to pan (mouse + touch via Pointer Events) ----
+  function getCanvasScale(canvas){
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: canvas.width / rect.width,
+      y: canvas.height / rect.height
+    };
+  }
+
+  canvasWrap.addEventListener('pointerdown', function(e){
+    const frame = active();
+    if(!frame.userImg) return;
+    dragging = true;
+    canvasWrap.classList.add('dragging');
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvasWrap.setPointerCapture(e.pointerId);
+  });
+
+  canvasWrap.addEventListener('pointermove', function(e){
+    const frame = active();
+    if(!dragging || !frame.userImg) return;
+    const scale = getCanvasScale(frame.canvas);
+    const dx = (e.clientX - lastX) * scale.x;
+    const dy = (e.clientY - lastY) * scale.y;
+    frame.offsetX += dx;
+    frame.offsetY += dy;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    render(frame);
+  });
+
+  function endDrag(e){
+    dragging = false;
+    canvasWrap.classList.remove('dragging');
+  }
+  canvasWrap.addEventListener('pointerup', endDrag);
+  canvasWrap.addEventListener('pointercancel', endDrag);
+  canvasWrap.addEventListener('pointerleave', endDrag);
+
+  // ---- download ----
+  downloadBtn.addEventListener('click', function(){
+    const frame = active();
+    if(!frame.userImg){ return; }
+
+    const scale = EXPORT_SCALE;
+    const out = document.createElement('canvas');
+    out.width = frame.canvas.width * scale;
+    out.height = frame.canvas.height * scale;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
+
+    clampOffsets(frame);
+    const {dx, dy, dw, dh} = getDrawRect(frame);
+
+    octx.save();
+    octx.beginPath();
+    octx.rect(frame.area.x*scale, frame.area.y*scale, frame.area.w*scale, frame.area.h*scale);
+    octx.clip();
+    octx.drawImage(frame.userImg, dx*scale, dy*scale, dw*scale, dh*scale);
+    octx.restore();
+
+    if(frame.loaded){
+      octx.drawImage(frame.img, 0, 0, out.width, out.height);
+    }
+
+    out.toBlob(function(blob){
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = frame.filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(url), 5000);
+      setStatus('تصویر با کیفیت کامل ذخیره شد ✅');
+    }, 'image/png');
+  });
+
+  function setStatus(msg){
+    statusMsg.textContent = msg;
+  }
+
+})();
+</script>
+</body>
+</html>
